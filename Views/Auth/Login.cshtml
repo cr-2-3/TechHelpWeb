@@ -1,0 +1,85 @@
+@* ============================================================
+   Views/Auth/Login.cshtml
+   Formulario de inicio de sesión.
+   No requiere _Layout completo — layout mínimo centrado.
+   ============================================================ *@
+
+@model TechHelpWeb.Models.LoginViewModel
+@{
+    Layout = null; // Vista independiente sin menú de navegación
+    ViewData["Title"] = "Iniciar sesión";
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet" />
+    <style>
+        body { background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%); min-height: 100vh; }
+        .card { border-radius: 1rem; }
+    </style>
+</head>
+<body class="d-flex align-items-center justify-content-center">
+<div class="container" style="max-width: 420px;">
+    <div class="card shadow-lg border-0">
+        <div class="card-body p-5">
+            <!-- Encabezado del formulario -->
+            <div class="text-center mb-4">
+                <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+                     style="width:64px;height:64px;">
+                    <i class="bi bi-headset fs-3"></i>
+                </div>
+                <h2 class="fw-bold">TechHelp</h2>
+                <p class="text-muted">Sistema de Soporte Técnico</p>
+            </div>
+
+            @* Mostrar errores de validación generales *@
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+
+            @* Formulario de login con AntiForgeryToken para seguridad CSRF *@
+            <form asp-action="Login" asp-controller="Auth" method="post">
+                @Html.AntiForgeryToken()
+
+                <div class="mb-3">
+                    <label asp-for="Correo" class="form-label fw-semibold">
+                        <i class="bi bi-envelope me-1"></i>Correo electrónico
+                    </label>
+                    <input asp-for="Correo" class="form-control" placeholder="correo@ejemplo.cl"
+                           autocomplete="email" />
+                    <span asp-validation-for="Correo" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Password" class="form-label fw-semibold">
+                        <i class="bi bi-lock me-1"></i>Contraseña
+                    </label>
+                    <input asp-for="Password" type="password" class="form-control"
+                           placeholder="••••••••" autocomplete="current-password" />
+                    <span asp-validation-for="Password" class="text-danger small"></span>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">
+                    <i class="bi bi-box-arrow-in-right me-2"></i>Ingresar
+                </button>
+            </form>
+
+            <!-- Credenciales de prueba para demostración -->
+            <hr class="my-4" />
+            <p class="text-muted small text-center mb-2"><strong>Usuarios de prueba:</strong></p>
+            <ul class="list-unstyled small text-muted">
+                <li><i class="bi bi-person-badge me-1"></i>admin@techhelp.cl / Admin123*</li>
+                <li><i class="bi bi-tools me-1"></i>soporte@techhelp.cl / Soporte123*</li>
+                <li><i class="bi bi-person me-1"></i>usuario@techhelp.cl / Usuario123*</li>
+            </ul>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@3.2.12/dist/jquery.validate.unobtrusive.min.js"></script>
+</body>
+</html>

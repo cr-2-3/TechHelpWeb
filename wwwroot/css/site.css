@@ -1,0 +1,39 @@
+/* ============================================================
+   wwwroot/css/site.css
+   Estilos personalizados de TechHelpWeb.
+   Complementa Bootstrap 5 con branding y ajustes de UI.
+   ============================================================ */
+
+/* Transición suave para las cards */
+.card {
+    transition: box-shadow 0.2s ease;
+}
+
+/* Hover sutil en filas de tabla */
+.table-hover tbody tr:hover {
+    background-color: rgba(13, 110, 253, 0.05) !important;
+}
+
+/* Badges de prioridad más legibles */
+.badge {
+    font-size: 0.78em;
+    padding: 0.35em 0.65em;
+}
+
+/* Navbar activo */
+.navbar .nav-link.active {
+    font-weight: 600;
+    border-bottom: 2px solid rgba(255,255,255,0.7);
+}
+
+/* Footer fijo al final de la página */
+footer {
+    margin-top: auto;
+}
+
+/* Formularios con foco de color primario */
+.form-control:focus,
+.form-select:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+}

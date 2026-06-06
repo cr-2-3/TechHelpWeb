@@ -1,0 +1,78 @@
+@* ============================================================
+   Views/Perfil/Index.cshtml
+   Visualización y edición del perfil del usuario autenticado.
+   SIN API — implementación directa con MVC y Razor.
+   ============================================================ *@
+
+@model TechHelpWeb.Models.PerfilViewModel
+@{ ViewData["Title"] = "Mi Perfil"; }
+
+<div class="row justify-content-center">
+<div class="col-md-7">
+
+    <h2 class="fw-bold mb-4">
+        <i class="bi bi-person-circle text-primary me-2"></i>Mi Perfil
+    </h2>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="bi bi-person me-2"></i>Datos personales</h5>
+        </div>
+        <div class="card-body">
+
+            @* Mensaje de rol (solo lectura) *@
+            <div class="alert alert-info py-2 mb-4">
+                <i class="bi bi-shield-check me-2"></i>
+                Rol actual: <strong>@Model.NombreRol</strong>
+            </div>
+
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+
+            <form asp-action="Index" asp-controller="Perfil" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="UsuarioId" />
+
+                <div class="mb-3">
+                    <label asp-for="NombreCompleto" class="form-label fw-semibold">
+                        <i class="bi bi-person me-1"></i>Nombre completo *
+                    </label>
+                    <input asp-for="NombreCompleto" class="form-control" />
+                    <span asp-validation-for="NombreCompleto" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Correo" class="form-label fw-semibold">
+                        <i class="bi bi-envelope me-1"></i>Correo electrónico *
+                    </label>
+                    <input asp-for="Correo" type="email" class="form-control" />
+                    <span asp-validation-for="Correo" class="text-danger small"></span>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save me-2"></i>Guardar cambios
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Acceso directo al cambio de contraseña -->
+    <div class="card border-0 bg-light">
+        <div class="card-body d-flex justify-content-between align-items-center">
+            <div>
+                <h6 class="fw-bold mb-1"><i class="bi bi-key me-2"></i>Contraseña</h6>
+                <small class="text-muted">Cambia tu contraseña de acceso.</small>
+            </div>
+            <a asp-action="CambiarPassword" asp-controller="Perfil" class="btn btn-outline-secondary">
+                Cambiar
+            </a>
+        </div>
+    </div>
+
+</div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.0/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@3.2.12/dist/jquery.validate.unobtrusive.min.js"></script>
+}

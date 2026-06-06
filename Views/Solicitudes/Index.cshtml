@@ -1,0 +1,243 @@
+@* ============================================================
+   Views/Solicitudes/Index.cshtml
+   Vista principal del módulo de soporte:
+   - Formulario de registro de nueva solicitud
+   - Tabla dinámica con historial de solicitudes
+   - Botones de acción (editar, cambiar estado, eliminar)
+   ============================================================ *@
+
+@model TechHelpWeb.Models.SolicitudViewModel
+@using TechHelpWeb.Models
+@{
+    ViewData["Title"] = "Solicitudes de Soporte";
+    // Obtener la lista inyectada desde el controlador
+    var solicitudes = ViewBag.Solicitudes as List<SolicitudDto> ?? new List<SolicitudDto>();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-0">
+            <i class="bi bi-ticket-detailed text-primary me-2"></i>
+            Sistema de Solicitudes de Soporte TI
+        </h2>
+        <p class="text-muted mb-0">TechHelp Soluciones TI — Registro y seguimiento de incidentes</p>
+    </div>
+    <span class="badge bg-primary fs-6">@solicitudes.Count solicitudes</span>
+</div>
+
+@* ── SECCIÓN 1: Formulario de registro ────────────────── *@
+<div class="card shadow-sm mb-5">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0"><i class="bi bi-plus-circle me-2"></i>Nueva Solicitud de Soporte</h5>
+    </div>
+    <div class="card-body">
+
+        @* Errores de validación del formulario *@
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+
+        @* POST al action Registrar — envía datos a la API vía controlador *@
+        <form asp-action="Registrar" asp-controller="Solicitudes" method="post">
+            @Html.AntiForgeryToken()
+
+            <div class="row g-3">
+                <!-- Nombre completo — puede autocompletarse desde perfil -->
+                <div class="col-md-6">
+                    <label asp-for="NombreCompleto" class="form-label fw-semibold">
+                        <i class="bi bi-person me-1"></i>Nombre completo *
+                    </label>
+                    <input asp-for="NombreCompleto" class="form-control" placeholder="Juan Pérez" />
+                    <span asp-validation-for="NombreCompleto" class="text-danger small"></span>
+                </div>
+
+                <!-- Correo — puede autocompletarse desde perfil -->
+                <div class="col-md-6">
+                    <label asp-for="Correo" class="form-label fw-semibold">
+                        <i class="bi bi-envelope me-1"></i>Correo electrónico *
+                    </label>
+                    <input asp-for="Correo" type="email" class="form-control" placeholder="correo@institucion.cl" />
+                    <span asp-validation-for="Correo" class="text-danger small"></span>
+                </div>
+
+                <!-- Área solicitante — lista desplegable desde catálogo BD -->
+                <div class="col-md-6">
+                    <label asp-for="AreaId" class="form-label fw-semibold">
+                        <i class="bi bi-building me-1"></i>Área solicitante *
+                    </label>
+                    <select asp-for="AreaId" asp-items="ViewBag.Areas" class="form-select">
+                        <option value="">-- Seleccione un área --</option>
+                    </select>
+                    <span asp-validation-for="AreaId" class="text-danger small"></span>
+                </div>
+
+                <!-- Tipo de problema — lista desplegable desde catálogo BD -->
+                <div class="col-md-6">
+                    <label asp-for="TipoProblemaId" class="form-label fw-semibold">
+                        <i class="bi bi-exclamation-triangle me-1"></i>Tipo de problema *
+                    </label>
+                    <select asp-for="TipoProblemaId" asp-items="ViewBag.Tipos" class="form-select">
+                        <option value="">-- Seleccione un tipo --</option>
+                    </select>
+                    <span asp-validation-for="TipoProblemaId" class="text-danger small"></span>
+                </div>
+
+                <!-- Descripción — texto largo, mínimo 10 caracteres -->
+                <div class="col-12">
+                    <label asp-for="Descripcion" class="form-label fw-semibold">
+                        <i class="bi bi-card-text me-1"></i>Descripción del problema *
+                    </label>
+                    <textarea asp-for="Descripcion" class="form-control" rows="3"
+                              placeholder="Describa el problema con el mayor detalle posible..."></textarea>
+                    <span asp-validation-for="Descripcion" class="text-danger small"></span>
+                    <div class="form-text">Mínimo 10 caracteres.</div>
+                </div>
+
+                <!-- Prioridad -->
+                <div class="col-md-4">
+                    <label asp-for="PrioridadId" class="form-label fw-semibold">
+                        <i class="bi bi-flag me-1"></i>Prioridad *
+                    </label>
+                    <select asp-for="PrioridadId" asp-items="ViewBag.Prioridades" class="form-select">
+                        <option value="">-- Seleccione --</option>
+                    </select>
+                    <span asp-validation-for="PrioridadId" class="text-danger small"></span>
+                </div>
+
+                <!-- Fecha de solicitud -->
+                <div class="col-md-4">
+                    <label asp-for="FechaSolicitud" class="form-label fw-semibold">
+                        <i class="bi bi-calendar me-1"></i>Fecha de solicitud *
+                    </label>
+                    <input asp-for="FechaSolicitud" type="date" class="form-control" />
+                    <span asp-validation-for="FechaSolicitud" class="text-danger small"></span>
+                </div>
+
+                <!-- Estado — fijo en Pendiente al crear -->
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">
+                        <i class="bi bi-info-circle me-1"></i>Estado inicial
+                    </label>
+                    <input type="text" class="form-control bg-light" value="Pendiente" readonly />
+                    <div class="form-text">Se asigna automáticamente.</div>
+                </div>
+            </div>
+
+            <!-- Botón de envío -->
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary px-4">
+                    <i class="bi bi-send me-2"></i>Registrar Solicitud
+                </button>
+                <button type="reset" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-counterclockwise me-2"></i>Limpiar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@* ── SECCIÓN 2: Tabla de historial de solicitudes ────── *@
+<div class="card shadow-sm">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0 fw-bold">
+            <i class="bi bi-table me-2 text-primary"></i>Historial de Solicitudes
+        </h5>
+        <small class="text-muted">Total: @solicitudes.Count registros</small>
+    </div>
+    <div class="card-body p-0">
+        @if (solicitudes.Count == 0)
+        {
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-inbox display-4"></i>
+                <p class="mt-2">No hay solicitudes registradas aún.</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover table-striped mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>#</th>
+                            <th>Solicitante</th>
+                            <th>Área</th>
+                            <th>Tipo</th>
+                            <th>Descripción</th>
+                            <th>Prioridad</th>
+                            <th>Fecha</th>
+                            <th>Estado</th>
+                            <th class="text-center">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var sol in solicitudes)
+                        {
+                            <tr>
+                                <td class="fw-bold text-muted small">@sol.SolicitudId</td>
+                                <td>
+                                    <div class="fw-semibold">@sol.NombreCompleto</div>
+                                    <small class="text-muted">@sol.Correo</small>
+                                </td>
+                                <td><span class="badge bg-secondary">@sol.Area</span></td>
+                                <td><small>@sol.TipoProblema</small></td>
+                                <td>
+                                    <span title="@sol.Descripcion">
+                                        @(sol.Descripcion.Length > 40
+                                            ? sol.Descripcion[..40] + "…"
+                                            : sol.Descripcion)
+                                    </span>
+                                </td>
+                                <td>
+                                    @* Badge diferenciado por nivel de prioridad *@
+                                    @{
+                                        var badgePrioridad = sol.Prioridad switch {
+                                            "Alta"  => "bg-danger",
+                                            "Media" => "bg-warning text-dark",
+                                            _       => "bg-success"
+                                        };
+                                    }
+                                    <span class="badge @badgePrioridad">@sol.Prioridad</span>
+                                </td>
+                                <td><small>@sol.FechaSolicitud.ToString("dd/MM/yyyy")</small></td>
+                                <td>
+                                    @* Badge diferenciado por estado *@
+                                    @{
+                                        var badgeEstado = sol.Estado switch {
+                                            "Resuelto"   => "bg-success",
+                                            "En proceso" => "bg-info text-dark",
+                                            _            => "bg-warning text-dark"
+                                        };
+                                    }
+                                    <span class="badge @badgeEstado">@sol.Estado</span>
+                                </td>
+                                <td class="text-center">
+                                    <div class="d-flex gap-1 justify-content-center">
+                                        <!-- Botón Editar -->
+                                        <a asp-action="Editar" asp-route-id="@sol.SolicitudId"
+                                           class="btn btn-sm btn-outline-primary" title="Editar">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <!-- Botón Eliminar con confirmación -->
+                                        <form asp-action="Eliminar" asp-route-id="@sol.SolicitudId"
+                                              method="post" class="d-inline"
+                                              onsubmit="return confirm('¿Eliminar solicitud #@sol.SolicitudId?')">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Eliminar">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    @* Validación del lado del cliente con jQuery Unobtrusive *@
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.0/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@3.2.12/dist/jquery.validate.unobtrusive.min.js"></script>
+}
